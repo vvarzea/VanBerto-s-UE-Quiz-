@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>Quiz da União Europeia 🇪🇺</title>
+<link href="https://fonts.googleapis.com/css2?family=Boogaloo&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --bg:#0a0a1a;
+  --card:#13132a;
+  --gold:#FFD600;
+  --blue:#1565ff;
+  --red:#ff2d55;
+  --green:#00c853;
+  --purple:#9c27b0;
+  --opt-a:#e53935;
+  --opt-b:#1e88e5;
+  --opt-c:#43a047;
+  --opt-d:#8e24aa;
+}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:'Nunito',sans-serif;color:#fff;}
+
+/* ── STARS BG ── */
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 15% 25%,rgba(21,101,255,0.22),transparent 50%),
+    radial-gradient(ellipse at 85% 75%,rgba(156,39,176,0.18),transparent 50%),
+    radial-gradient(ellipse at 50% 10%,rgba(255,214,0,0.07),transparent 40%);
+}
+body::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    radial-gradient(1.5px 1.5px at 10% 20%,rgba(255,255,255,.7),transparent),
+    radial-gradient(1px 1px at 30% 60%,rgba(255,255,200,.5),transparent),
+    radial-gradient(2px 2px at 55% 12%,rgba(255,255,255,.6),transparent),
+    radial-gradient(1px 1px at 75% 40%,rgba(200,220,255,.6),transparent),
+    radial-gradient(1.5px 1.5px at 88% 8%,rgba(255,255,255,.65),transparent),
+    radial-gradient(1px 1px at 20% 85%,rgba(220,200,255,.5),transparent),
+    radial-gradient(2px 2px at 65% 80%,rgba(255,255,255,.45),transparent),
+    radial-gradient(1px 1px at 42% 50%,rgba(255,230,150,.5),transparent);
+  animation:twk 4s ease-in-out infinite alternate;}
+@keyframes twk{0%{opacity:.4;}100%{opacity:1;}}
+
+#wrap{position:fixed;inset:0;z-index:1;display:flex;flex-direction:column;}
+
+/* ── HUD ── */
+#hud{flex-shrink:0;height:54px;display:flex;align-items:center;padding:0 12px;gap:10px;
+  background:linear-gradient(180deg,rgba(5,5,20,0.98),rgba(10,10,28,0.95));
+  border-bottom:2px solid rgba(255,214,0,0.20);backdrop-filter:blur(14px);
+  box-shadow:0 2px 24px rgba(0,0,0,.6);}
+#hudL{display:flex;flex-direction:column;gap:1px;min-width:64px;}
+#scoreTxt{font-family:'Boogaloo',cursive;color:var(--gold);font-size:clamp(14px,4vw,22px);
+  text-shadow:0 0 14px rgba(255,214,0,.5);line-height:1;}
+#livesRow{display:flex;gap:3px;}
+.heart{font-size:clamp(12px,3.5vw,16px);transition:all .25s;}
+.heart.lost{opacity:.15;filter:grayscale(1);transform:scale(.6);}
+#hudM{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;}
+#qNumTxt{font-family:'Boogaloo',cursive;color:rgba(255,255,255,.5);font-size:clamp(10px,2.5vw,13px);}
+/* ── TIMER BAR ── */
+#timerBar{width:min(260px,55vw);height:8px;background:rgba(255,255,255,0.10);
+  border-radius:99px;overflow:hidden;}
+#timerFill{height:100%;border-radius:99px;width:100%;
+  background:linear-gradient(90deg,#00e676,#FFD600,#ff5252);
+  transition:width 1s linear, background .5s;}
+#hudR{display:flex;align-items:center;gap:6px;flex-shrink:0;}
+.hbtn{background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);
+  color:#fff;border-radius:10px;width:34px;height:34px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:16px;
+  transition:all .15s;touch-action:manipulation;}
+.hbtn:active{transform:scale(.88);}
+
+/* ── GAME AREA ── */
+#gameArea{flex:1;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;padding:clamp(10px,2.5vw,20px) clamp(10px,3vw,24px);
+  gap:clamp(10px,2vw,18px);overflow:hidden;}
+
+/* ── QUESTION CARD ── */
+#qCard{width:100%;max-width:560px;
+  background:linear-gradient(155deg,rgba(18,18,50,0.97),rgba(8,8,28,0.97));
+  border:2px solid rgba(255,214,0,0.25);border-radius:24px;
+  padding:clamp(14px,3vw,22px) clamp(16px,4vw,28px);
+  box-shadow:0 12px 48px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.07);
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  backdrop-filter:blur(14px);}
+#qEmoji{font-size:clamp(28px,7vw,44px);line-height:1;}
+#flagCanvas{border-radius:10px;border:2px solid rgba(255,255,255,0.18);
+  box-shadow:0 4px 20px rgba(0,0,0,0.5);display:block;}
+#qText{font-family:'Boogaloo',cursive;font-size:clamp(16px,4.5vw,26px);
+  color:#fff;text-align:center;line-height:1.25;letter-spacing:0.2px;}
+#qCat{font-size:clamp(9px,2.2vw,11px);color:rgba(255,214,0,.55);
+  font-family:'Boogaloo',cursive;letter-spacing:1.5px;text-transform:uppercase;}
+
+/* ── OPTIONS GRID ── */
+#optGrid{width:100%;max-width:560px;
+  display:grid;grid-template-columns:1fr 1fr;gap:clamp(8px,2vw,14px);}
+
+@keyframes optIn{from{opacity:0;transform:translateY(12px) scale(0.94);}to{opacity:1;transform:none;}}
+
+.opt-btn{
+  font-family:'Boogaloo',cursive;font-size:clamp(13px,3.5vw,19px);
+  padding:clamp(14px,3.5vw,20px) clamp(10px,2.5vw,16px);
+  border-radius:18px;border:3px solid transparent;
+  color:#fff;cursor:pointer;
+  transition:transform .12s,box-shadow .12s,opacity .2s;
+  text-align:center;line-height:1.2;touch-action:manipulation;
+  box-shadow:0 6px 20px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18);
+  animation:optIn .3s ease both;position:relative;overflow:hidden;}
+.opt-btn::before{content:'';position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(255,255,255,.15),transparent);pointer-events:none;}
+.opt-btn:nth-child(1){animation-delay:.05s;background:linear-gradient(145deg,#c62828,#e53935);}
+.opt-btn:nth-child(2){animation-delay:.10s;background:linear-gradient(145deg,#1565c0,#1e88e5);}
+.opt-btn:nth-child(3){animation-delay:.15s;background:linear-gradient(145deg,#2e7d32,#43a047);}
+.opt-btn:nth-child(4){animation-delay:.20s;background:linear-gradient(145deg,#6a1b9a,#8e24aa);}
+.opt-btn:hover:not(:disabled){transform:translateY(-4px) scale(1.02);
+  box-shadow:0 10px 28px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.22);}
+.opt-btn:active:not(:disabled){transform:scale(.95);}
+.opt-btn.correct{border-color:#00e676!important;
+  box-shadow:0 0 32px rgba(0,230,118,.5),0 6px 20px rgba(0,0,0,.4)!important;
+  transform:scale(1.06)!important;animation:correctPop .4s ease both;}
+.opt-btn.wrong{opacity:.45;border-color:rgba(255,255,255,.2)!important;}
+.opt-btn:disabled{cursor:default;}
+@keyframes correctPop{0%{transform:scale(1);}50%{transform:scale(1.10);}100%{transform:scale(1.06);}}
+
+/* opt labels */
+.opt-lbl{display:inline-flex;align-items:center;justify-content:center;
+  width:26px;height:26px;border-radius:50%;
+  background:rgba(0,0,0,.28);font-size:.75em;
+  margin-right:6px;flex-shrink:0;vertical-align:middle;}
+
+/* ── FEEDBACK ── */
+#fbk{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  font-family:'Boogaloo',cursive;font-size:clamp(26px,7vw,54px);
+  pointer-events:none;z-index:25;display:none;text-align:center;
+  text-shadow:0 0 32px currentColor,0 2px 0 rgba(0,0,0,.7);
+  animation:fbkIn .3s ease both;}
+#fbk.ok{color:#00ff88;}#fbk.ng{color:#ff5252;}
+@keyframes fbkIn{from{opacity:0;transform:translate(-50%,-62%) scale(.3);}to{opacity:1;transform:translate(-50%,-50%) scale(1);}}
+
+/* ── STREAK ── */
+#streakBadge{display:none;align-items:center;gap:4px;
+  background:rgba(4,8,28,.92);border:1.5px solid rgba(255,140,0,.7);
+  border-radius:20px;padding:3px 10px;
+  font-family:'Boogaloo',cursive;font-size:clamp(11px,3vw,14px);
+  color:#FF8C00;box-shadow:0 0 14px rgba(255,140,0,.4);}
+@keyframes streakPop{0%{transform:scale(0.4);opacity:0;}65%{transform:scale(1.3);}100%{transform:scale(1);opacity:1;}}
+#streakBadge.pop{animation:streakPop .38s cubic-bezier(.34,1.56,.64,1) both;}
+
+/* ── MODALS ── */
+.movl{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;}
+.mbg{position:absolute;inset:0;background:rgba(2,2,14,.92);backdrop-filter:blur(12px);}
+.mcard{position:relative;z-index:1;
+  background:linear-gradient(155deg,rgba(14,14,40,.98),rgba(6,6,20,.98));
+  border:2px solid rgba(255,214,0,.30);border-radius:26px;
+  padding:clamp(20px,5vw,34px) clamp(22px,6vw,42px);
+  text-align:center;width:min(440px,96%);
+  box-shadow:0 0 90px rgba(21,101,255,.12),0 24px 64px rgba(0,0,0,.65);}
+.mcard h2{font-family:'Boogaloo',cursive;color:var(--gold);font-size:clamp(26px,7vw,40px);
+  margin-bottom:8px;text-shadow:0 0 22px rgba(255,214,0,.5);}
+.mcard p{color:rgba(255,255,255,.60);font-size:clamp(12px,3vw,15px);line-height:1.75;margin-bottom:12px;}
+.mscore{font-family:'Boogaloo',cursive;font-size:clamp(52px,14vw,72px);
+  color:var(--gold);text-shadow:0 0 34px rgba(255,214,0,.7);line-height:1;}
+.bplay{font-family:'Boogaloo',cursive;
+  background:linear-gradient(135deg,#1565ff,#7c3aed);
+  border:none;color:#fff;font-size:clamp(17px,4.5vw,23px);
+  padding:13px 44px;border-radius:50px;cursor:pointer;
+  box-shadow:0 6px 28px rgba(21,101,255,.45);
+  margin-top:12px;transition:transform .1s;touch-action:manipulation;
+  letter-spacing:.5px;}
+.bplay:active{transform:scale(.96);}
+.bsec{font-family:'Boogaloo',cursive;background:rgba(255,255,255,.06);
+  border:1.5px solid rgba(255,255,255,.14);color:rgba(255,255,255,.6);
+  font-size:clamp(13px,3.5vw,16px);padding:9px 26px;border-radius:50px;
+  cursor:pointer;margin-top:8px;display:inline-block;touch-action:manipulation;}
+
+/* diff row */
+.diff-row{display:flex;gap:8px;justify-content:center;margin-bottom:16px;flex-wrap:wrap;}
+.dbtn{font-family:'Boogaloo',cursive;font-size:clamp(12px,3vw,14px);
+  padding:9px 16px;border-radius:20px;border:2px solid rgba(255,255,255,.12);
+  background:rgba(255,255,255,.05);color:rgba(255,255,255,.5);cursor:pointer;
+  transition:all .2s;line-height:1.3;touch-action:manipulation;}
+.dbtn.on{border-color:var(--gold);color:var(--gold);background:rgba(255,214,0,.10);}
+
+/* EU flag deco */
+.eu-stars{font-size:22px;letter-spacing:2px;color:var(--gold);opacity:.6;margin-bottom:4px;}
+
+/* result list */
+#wrongSection{width:100%;margin:8px 0 4px;}
+#wrongTitle{font-family:'Boogaloo',cursive;color:rgba(255,120,120,.85);
+  font-size:clamp(12px,3vw,14px);margin-bottom:6px;}
+#wrongList{max-height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;
+  scrollbar-width:thin;scrollbar-color:rgba(255,80,80,.3) transparent;}
+#wrongList::-webkit-scrollbar{width:4px;}
+#wrongList::-webkit-scrollbar-thumb{background:rgba(255,80,80,.3);border-radius:2px;}
+.wrong-item{background:rgba(255,40,40,.09);border:1px solid rgba(255,80,80,.22);
+  border-radius:10px;padding:7px 11px;font-family:'Boogaloo',cursive;
+  font-size:clamp(11px,2.8vw,13px);text-align:left;line-height:1.5;}
+.wi-q{color:rgba(255,255,255,.75);}
+.wi-wrong{color:#ff8080;}
+.wi-right{color:#00e676;}
+
+.credit{color:rgba(255,255,255,.18);font-size:10px;margin-top:16px;font-family:'Boogaloo',cursive;}
+
+/* ── VANBERTO ── */
+#vb{position:absolute;bottom:clamp(6px,2vw,12px);left:clamp(6px,2vw,10px);z-index:20;
+  display:flex;align-items:flex-end;gap:6px;pointer-events:none;}
+#vbBot{width:clamp(32px,7vw,52px);animation:vbf 3s ease-in-out infinite;
+  filter:drop-shadow(0 4px 12px rgba(56,189,248,.35));}
+@keyframes vbf{0%,100%{transform:translateY(0);}50%{transform:translateY(-7px);}}
+@keyframes vbBlink{0%,92%,100%{transform:scaleY(0);}95%{transform:scaleY(1);}}
+@keyframes waveVB{0%{transform:rotate(0deg);}25%{transform:rotate(-18deg);}50%{transform:rotate(0deg);}75%{transform:rotate(-18deg);}100%{transform:rotate(0deg);}}
+@keyframes vbd{0%{transform:translateY(0) rotate(0deg);}15%{transform:translateY(-16px) rotate(-12deg);}
+  30%{transform:translateY(0);}45%{transform:translateY(-16px) rotate(12deg);}
+  60%{transform:translateY(0);}80%{transform:translateY(-8px) rotate(-5deg);}100%{transform:translateY(0);}}
+@keyframes vbs{0%,100%{transform:translateX(0);}20%{transform:translateX(-6px) rotate(-5deg);}
+  40%{transform:translateX(6px) rotate(5deg);}60%{transform:translateX(-6px);}80%{transform:translateX(6px);}}
+#vbMsg{background:rgba(6,10,30,.96);border:2px solid rgba(255,215,0,.45);
+  border-radius:16px;padding:9px 12px;font-family:'Boogaloo',cursive;
+  color:#FFD600;font-size:clamp(10px,2.6vw,13px);max-width:min(220px,50vw);
+  line-height:1.55;backdrop-filter:blur(12px);
+  box-shadow:0 4px 24px rgba(0,0,0,.65),0 0 0 1px rgba(255,215,0,0.08);position:relative;}
+#vbMsg::after{content:'';position:absolute;left:-11px;bottom:14px;
+  border-top:7px solid transparent;border-bottom:7px solid transparent;
+  border-right:12px solid rgba(255,215,0,.35);}
+@media(max-width:400px){#vbMsg{max-width:42vw;font-size:10px;padding:6px 9px;}}
+.cat-pill{display:inline-block;padding:3px 10px;border-radius:99px;
+  font-family:'Boogaloo',cursive;font-size:11px;letter-spacing:1px;
+  background:rgba(255,214,0,.12);border:1px solid rgba(255,214,0,.25);color:var(--gold);}
+</style>
+</head>
+<body>
+<div id="wrap">
+
+  <!-- HUD -->
+  <div id="hud">
+    <div id="hudL">
+      <div id="scoreTxt">⭐ 0</div>
+      <div id="livesRow">
+        <span class="heart" id="h1">❤️</span>
+        <span class="heart" id="h2">❤️</span>
+        <span class="heart" id="h3">❤️</span>
+      </div>
+    </div>
+    <div id="hudM">
+      <span id="qNumTxt">0 / 0</span>
+      <div id="timerBar"><div id="timerFill"></div></div>
+    </div>
+    <div id="hudR">
+      <div id="streakBadge">🔥 <span id="streakNum">0</span></div>
+      <button class="hbtn" id="btnSnd">🔊</button>
+      <button class="hbtn" id="btnHome">🏠</button>
+    </div>
+  </div>
+
+  <!-- GAME -->
+  <div id="gameArea" style="display:none;">
+    <div id="fbk"></div>
+    <div id="qCard">
+      <div id="qCat">categoria</div>
+      <div id="qEmoji">🇪🇺</div>
+      <canvas id="flagCanvas" width="180" height="116" style="display:none;"></canvas>
+      <div id="qText">Pergunta</div>
+    </div>
+    <div id="optGrid">
+      <button class="opt-btn" id="opt0" onclick="checkAnswer(0)"><span class="opt-lbl">A</span><span id="opt0t"></span></button>
+      <button class="opt-btn" id="opt1" onclick="checkAnswer(1)"><span class="opt-lbl">B</span><span id="opt1t"></span></button>
+      <button class="opt-btn" id="opt2" onclick="checkAnswer(2)"><span class="opt-lbl">C</span><span id="opt2t"></span></button>
+      <button class="opt-btn" id="opt3" onclick="checkAnswer(3)"><span class="opt-lbl">D</span><span id="opt3t"></span></button>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL INÍCIO -->
+<div class="movl" id="startMod">
+  <div class="mbg"></div>
+  <div class="mcard">
+    <div class="eu-stars">★ ★ ★ ★ ★ ★</div>
+    <h2>Quiz da UE</h2>
+    <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin:10px 0;">
+      <div style="width:clamp(40px,10vw,54px);animation:vbf 3s ease-in-out infinite;flex-shrink:0;filter:drop-shadow(0 3px 10px rgba(56,189,248,.35))">
+        <svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="vbgM" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e5f2ff"/><stop offset="100%" stop-color="#bfdbfe"/></linearGradient>
+            <linearGradient id="vvgM" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient>
+          </defs>
+          <circle cx="40" cy="40" r="34" fill="rgba(147,197,253,0.22)"/>
+          <rect x="18" y="30" width="44" height="32" rx="14" fill="url(#vbgM)"/>
+          <circle cx="40" cy="46" r="7" fill="#9ca3af"/>
+          <rect x="22" y="10" width="36" height="26" rx="13" fill="url(#vbgM)"/>
+          <rect x="26" y="15" width="28" height="16" rx="8" fill="url(#vvgM)"/>
+          <rect x="26" y="15" width="28" height="16" rx="8" fill="#e5f2ff" opacity="0.9" style="transform-origin:40px 23px;animation:vbBlink 5s ease-in-out infinite;"/>
+          <circle cx="33" cy="23" r="2.5" fill="#0f172a"/>
+          <circle cx="47" cy="23" r="2.5" fill="#0f172a"/>
+          <line x1="40" y1="10" x2="40" y2="4" stroke="#38bdf8" stroke-width="2"/>
+          <circle cx="40" cy="3" r="2.5" fill="#38bdf8"/>
+          <rect x="12" y="34" width="6" height="20" rx="3" fill="#e5e7eb"/>
+          <rect x="62" y="34" width="6" height="20" rx="3" fill="#e5e7eb" style="transform-origin:65px 44px;animation:waveVB 1.5s ease-in-out infinite;"/>
+          <rect x="22" y="58" width="12" height="8" rx="3" fill="#1f2937"/>
+          <rect x="46" y="58" width="12" height="8" rx="3" fill="#1f2937"/>
+        </svg>
+      </div>
+      <div id="modalVbMsg" style="background:rgba(6,10,30,.90);border:1.5px solid rgba(255,215,0,.38);border-radius:14px;padding:8px 12px;font-family:'Boogaloo',cursive;color:#FFD600;font-size:clamp(11px,3vw,13px);max-width:min(220px,55vw);line-height:1.45;backdrop-filter:blur(10px);">
+        Olá! Sou o VanBerto's 🤖<br>Vamos testar os teus<br>conhecimentos da UE!
+      </div>
+    </div>
+    <p>Capitais, símbolos, factos curiosos<br>sobre os 27 países da União Europeia.<br>Tens ❤️❤️❤️ <b>3 vidas</b> — responde depressa!</p>
+    <div class="diff-row">
+      <button class="dbtn on" id="d1" onclick="setDiff(1)">😊 Fácil<br><small>20s por pergunta</small></button>
+      <button class="dbtn" id="d2" onclick="setDiff(2)">⚡ Normal<br><small>14s por pergunta</small></button>
+      <button class="dbtn" id="d3" onclick="setDiff(3)">🔥 Difícil<br><small>8s por pergunta</small></button>
+    </div>
+    <button class="bplay" onclick="startGame()">🎮 Jogar!</button>
+    <br><button class="bsec" onclick="window.location.href='index.html'">🏠 Menu de Jogos</button>
+    <p class="credit">Professora: Vanda Várzea</p>
+  </div>
+</div>
+
+<!-- MODAL FIM -->
+<div class="movl" id="endMod" style="display:none;">
+  <div class="mbg"></div>
+  <div class="mcard">
+    <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:6px;">
+      <div id="endVbBot" style="width:clamp(40px,10vw,58px);flex-shrink:0;filter:drop-shadow(0 3px 10px rgba(56,189,248,.35));animation:vbf 3s ease-in-out infinite;">
+        <svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="vbgE" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e5f2ff"/><stop offset="100%" stop-color="#bfdbfe"/></linearGradient>
+            <linearGradient id="vvgE" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient>
+          </defs>
+          <circle cx="40" cy="40" r="34" fill="rgba(147,197,253,0.22)"/>
+          <rect x="18" y="30" width="44" height="32" rx="14" fill="url(#vbgE)"/>
+          <circle cx="40" cy="46" r="7" fill="#9ca3af"/>
+          <rect x="22" y="10" width="36" height="26" rx="13" fill="url(#vbgE)"/>
+          <rect x="26" y="15" width="28" height="16" rx="8" fill="url(#vvgE)"/>
+          <rect x="26" y="15" width="28" height="16" rx="8" fill="#e5f2ff" opacity="0.9" style="transform-origin:40px 23px;animation:vbBlink 5s ease-in-out infinite;"/>
+          <circle cx="33" cy="23" r="2.5" fill="#0f172a"/>
+          <circle cx="47" cy="23" r="2.5" fill="#0f172a"/>
+          <line x1="40" y1="10" x2="40" y2="4" stroke="#38bdf8" stroke-width="2"/>
+          <circle cx="40" cy="3" r="2.5" fill="#38bdf8"/>
+          <rect x="12" y="34" width="6" height="20" rx="3" fill="#e5e7eb"/>
+          <rect x="62" y="34" width="6" height="20" rx="3" fill="#e5e7eb" style="transform-origin:65px 44px;animation:waveVB 1.5s ease-in-out infinite;"/>
+          <rect x="22" y="58" width="12" height="8" rx="3" fill="#1f2937"/>
+          <rect x="46" y="58" width="12" height="8" rx="3" fill="#1f2937"/>
+        </svg>
+      </div>
+      <div id="endVbMsg" style="background:rgba(6,10,30,.90);border:1.5px solid rgba(255,215,0,.38);border-radius:14px;padding:8px 12px;font-family:'Boogaloo',cursive;color:#FFD600;font-size:clamp(11px,3vw,13px);max-width:min(200px,50vw);line-height:1.45;backdrop-filter:blur(10px);">
+        Boa tentativa! 🤖
+      </div>
+    </div>
+    <h2 id="endTitle">Fantástico!</h2>
+    <div class="mscore" id="endScore">0</div>
+    <p id="endTxt" style="margin-top:6px;"></p>
+    <div id="wrongSection" style="display:none;">
+      <div id="wrongTitle">❌ Para rever:</div>
+      <div id="wrongList"></div>
+    </div>
+    <button class="bplay" onclick="startGame()">🔄 Jogar outra vez</button>
+    <br><button class="bsec" onclick="showStart()">🏠 Início</button>
+    <br><button class="bsec" onclick="window.location.href='index.html'">🎮 Menu de Jogos</button>
+    <p class="credit">Professora: Vanda Várzea</p>
+  </div>
+</div>
+
+<script>
+// ─── MAPA EMOJI → NOME DO PAÍS ───────────────────────────────────
+const EMOJI_TO_COUNTRY={
+  '🇵🇹':'Portugal','🇪🇸':'Espanha','🇫🇷':'França','🇩🇪':'Alemanha',
+  '🇮🇹':'Itália','🇧🇪':'Bélgica','🇳🇱':'Países Baixos','🇵🇱':'Polónia',
+  '🇸🇪':'Suécia','🇦🇹':'Áustria','🇬🇷':'Grécia','🇷🇴':'Roménia',
+  '🇭🇺':'Hungria','🇨🇿':'República Checa','🇮🇪':'Irlanda','🇫🇮':'Finlândia',
+  '🇩🇰':'Dinamarca','🇸🇰':'Eslováquia','🇭🇷':'Croácia','🇧🇬':'Bulgária',
+  '🇸🇮':'Eslovénia','🇱🇹':'Lituânia','🇱🇻':'Letónia','🇪🇪':'Estónia',
+  '🇲🇹':'Malta','🇨🇾':'Chipre','🇱🇺':'Luxemburgo',
+};
+
+// ─── PERGUNTAS ────────────────────────────────────────────────────
+const ALL_QUESTIONS = [
+  // CAPITAIS
+  {cat:'🏛️ Capital',emoji:'🇵🇹',q:'Qual é a capital de Portugal?',opts:['Lisboa','Porto','Braga','Faro'],a:0},
+  {cat:'🏛️ Capital',emoji:'🇪🇸',q:'Qual é a capital de Espanha?',opts:['Barcelona','Sevilha','Madrid','Valência'],a:2},
+  {cat:'🏛️ Capital',emoji:'🇫🇷',q:'Qual é a capital de França?',opts:['Lyon','Marselha','Bordéus','Paris'],a:3},
+  {cat:'🏛️ Capital',emoji:'🇩🇪',q:'Qual é a capital da Alemanha?',opts:['Munique','Hamburgo','Berlim','Colónia'],a:2},
+  {cat:'🏛️ Capital',emoji:'🇮🇹',q:'Qual é a capital de Itália?',opts:['Milão','Roma','Nápoles','Veneza'],a:1},
+  {cat:'🏛️ Capital',emoji:'🇧🇪',q:'Qual é a capital da Bélgica?',opts:['Antuérpia','Gante','Liège','Bruxelas'],a:3},
+  {cat:'🏛️ Capital',emoji:'🇳🇱',q:'Qual é a capital dos Países Baixos?',opts:['Roterdão','Haia','Utrecht','Amsterdão'],a:3},
+  {cat:'🏛️ Capital',emoji:'🇵🇱',q:'Qual é a capital da Polónia?',opts:['Cracóvia','Gdansk','Varsóvia','Łódź'],a:2},
+  {cat:'🏛️ Capital',emoji:'🇸🇪',q:'Qual é a capital da Suécia?',opts:['Gotemburgo','Malmö','Uppsala','Estocolmo'],a:3},
+  {cat:'🏛️ Capital',emoji:'🇦🇹',q:'Qual é a capital da Áustria?',opts:['Salzburgo','Graz','Innsbruck','Viena'],a:3},
+  {cat:'🏛️ Capital',emoji:'🇬🇷',q:'Qual é a capital da Grécia?',opts:['Tessalónica','Patras','Heraclião','Atenas'],a:3},
+  {cat:'🏛️ Capital',emoji:'🇷🇴',q:'Qual é a capital da Roménia?',opts:['Cluj','Timișoara','Iași','Bucareste'],a:3},
+  {cat:'🏛️ Capital',emoji:'🇭🇺',q:'Qual é a capital da Hungria?',opts:['Debrecen','Miskolc','Pécs','Budapeste'],a:3},
+  {cat:'🏛️ Capital',emoji:'🇨🇿',q:'Qual é a capital da República Checa?',opts:['Brno','Ostrava','Pilsen','Praga'],a:3},
+  {cat:'🏛️ Capital',emoji:'🇮🇪',q:'Qual é a capital da Irlanda?',opts:['Cork','Galway','Limerick','Dublim'],a:3},
+  {cat:'🏛️ Capital',emoji:'🇫🇮',q:'Qual é a capital da Finlândia?',opts:['Tampere','Turku','Oulu','Helsínquia'],a:3},
+  {cat:'🏛️ Capital',emoji:'🇩🇰',q:'Qual é a capital da Dinamarca?',opts:['Aarhus','Odense','Aalborg','Copenhaga'],a:3},
+  {cat:'🏛️ Capital',emoji:'🇸🇰',q:'Qual é a capital da Eslováquia?',opts:['Košice','Prešov','Nitra','Bratislava'],a:3},
+  {cat:'🏛️ Capital',emoji:'🇭🇷',q:'Qual é a capital da Croácia?',opts:['Split','Rijeka','Osijek','Zagrebe'],a:3},
+  {cat:'🏛️ Capital',emoji:'🇧🇬',q:'Qual é a capital da Bulgária?',opts:['Plovdiv','Varna','Burgas','Sófia'],a:3},
+  {cat:'🏛️ Capital',emoji:'🇸🇮',q:'Qual é a capital da Eslovénia?',opts:['Maribor','Celje','Kranj','Liubliana'],a:3},
+  {cat:'🏛️ Capital',emoji:'🇱🇹',q:'Qual é a capital da Lituânia?',opts:['Kaunas','Klaipeda','Šiauliai','Vínius'],a:3},
+  {cat:'🏛️ Capital',emoji:'🇱🇻',q:'Qual é a capital da Letónia?',opts:['Daugavpils','Liepāja','Jelgava','Riga'],a:3},
+  {cat:'🏛️ Capital',emoji:'🇪🇪',q:'Qual é a capital da Estónia?',opts:['Tartu','Narva','Pärnu','Taline'],a:3},
+  {cat:'🏛️ Capital',emoji:'🇲🇹',q:'Qual é a capital de Malta?',opts:['Birkirkara','Mosta','Sliema','Valeta'],a:3},
+  {cat:'🏛️ Capital',emoji:'🇨🇾',q:'Qual é a capital do Chipre?',opts:['Limassol','Lárnaca','Pafos','Nicósia'],a:3},
+  {cat:'🏛️ Capital',emoji:'🇱🇺',q:'Qual é a capital do Luxemburgo?',opts:['Esch','Differdange','Dudelange','Luxemburgo'],a:3},
+
+  // FACTOS CURIOSOS
+  {cat:'🌍 Facto',emoji:'🇪🇺',q:'Quantos países fazem parte da União Europeia?',opts:['25','27','29','31'],a:1},
+  {cat:'🌍 Facto',emoji:'🇪🇺',q:'Em que ano foi criada a União Europeia (Tratado de Maastricht)?',opts:['1985','1989','1992','1999'],a:2},
+  {cat:'🌍 Facto',emoji:'🇪🇺',q:'Qual é a moeda oficial da maioria dos países da UE?',opts:['Franco','Libra','Dólar','Euro'],a:3},
+  {cat:'🌍 Facto',emoji:'🇪🇺',q:'Em que cidade fica o Parlamento Europeu?',opts:['Bruxelas','Luxemburgo','Estrasburgo','Berlim'],a:2},
+  {cat:'🌍 Facto',emoji:'🇪🇺',q:'Qual é o país mais populoso da UE?',opts:['França','Espanha','Alemanha','Itália'],a:2},
+  {cat:'🌍 Facto',emoji:'🇪🇺',q:'Qual é o país com maior área da UE?',opts:['Espanha','França','Polónia','Alemanha'],a:1},
+  {cat:'🌍 Facto',emoji:'🇪🇺',q:'Qual é o menor país da UE?',opts:['Malta','Luxemburgo','Chipre','Eslovénia'],a:0},
+  {cat:'🌍 Facto',emoji:'🇪🇺',q:'Qual foi o primeiro país a sair da UE?',opts:['Noruega','Suíça','Reino Unido','Islândia'],a:2},
+  {cat:'🌍 Facto',emoji:'🇪🇺',q:'Quantas línguas oficiais tem a UE?',opts:['18','21','24','27'],a:2},
+  {cat:'🌍 Facto',emoji:'🇪🇺',q:'Qual é a cidade com mais habitantes da UE?',opts:['Madrid','Paris','Roma','Berlim'],a:1},
+
+  // SÍMBOLOS / FACTOS DOS PAÍSES
+  {cat:'🗺️ País',emoji:'🇮🇹',q:'Como se chama a famosa torre inclinada de Itália?',opts:['Torre de Pisa','Torre de Milão','Torre de Roma','Torre de Génova'],a:0},
+  {cat:'🗺️ País',emoji:'🇬🇷',q:'Qual é a famosa acrópole da Grécia?',opts:['Olimpia','Delfos','Parthenon','Esparta'],a:2},
+  {cat:'🗺️ País',emoji:'🇫🇷',q:'Qual é o famoso museu de Paris?',opts:['Prado','Louvre','Uffizi','Rijksmuseum'],a:1},
+  {cat:'🗺️ País',emoji:'🇪🇸',q:'Qual é o famoso parque de Gaudí em Barcelona?',opts:['Parque del Retiro','Parque Güell','Casa Milà','La Sagrada Família'],a:1},
+  {cat:'🗺️ País',emoji:'🇳🇱',q:'Qual é a flor símbolo dos Países Baixos?',opts:['Rosa','Margarida','Tulipa','Girassol'],a:2},
+  {cat:'🗺️ País',emoji:'🇩🇪',q:'Qual é o famoso festival de cerveja alemão?',opts:['Karneval','Oktoberfest','Weihnachtsmarkt','Fasching'],a:1},
+  {cat:'🗺️ País',emoji:'🇵🇹',q:'Qual é o estilo musical tradicional de Portugal?',opts:['Flamenco','Fado','Samba','Rumba'],a:1},
+  {cat:'🗺️ País',emoji:'🇫🇮',q:'Qual é o fenómeno natural famoso na Finlândia?',opts:['Tornado','Tsunami','Aurora Boreal','Ciclone'],a:2},
+  {cat:'🗺️ País',emoji:'🇦🇹',q:'Qual é o famoso compositor austríaco?',opts:['Beethoven','Bach','Mozart','Vivaldi'],a:2},
+  {cat:'🗺️ País',emoji:'🇧🇪',q:'O que é famoso da Bélgica no mundo todo?',opts:['Pizza','Paella','Chocolate','Sushi'],a:2},
+  {cat:'🗺️ País',emoji:'🇪🇺',q:'De que país é a marca de móveis IKEA?',opts:['Dinamarca','Noruega','Finlândia','Suécia'],a:3},
+  {cat:'🗺️ País',emoji:'🇫🇷',q:'Qual é a famosa corrida de bicicleta francesa?',opts:['Giro d\'Italia','Tour de France','Vuelta a España','Paris-Roubaix'],a:1},
+  {cat:'🗺️ País',emoji:'🇪🇺',q:'De que país é a marca Ferrari?',opts:['Alemanha','França','Espanha','Itália'],a:3},
+  {cat:'🗺️ País',emoji:'🇪🇺',q:'De que país é a marca BMW?',opts:['Suécia','Itália','França','Alemanha'],a:3},
+  {cat:'🗺️ País',emoji:'🇵🇹',q:'Qual é o famoso explorador português que chegou à Índia?',opts:['Cristóvão Colombo','Fernão Magalhães','Vasco da Gama','Bartolomeu Dias'],a:2},
+  {cat:'🗺️ País',emoji:'🇪🇺',q:'Em que país nasceu a democracia?',opts:['Roma','Itália','Egipto','Grécia'],a:3},
+  {cat:'🗺️ País',emoji:'🇮🇪',q:'Qual é o símbolo da Irlanda?',opts:['Rosa','Trevo','Girassol','Lírio'],a:1},
+  {cat:'🗺️ País',emoji:'🇪🇺',q:'O rio Danúbio passa pela capital de que país?',opts:['Áustria','Eslovénia','Bulgária','Hungria'],a:3},
+  {cat:'🗺️ País',emoji:'🇪🇺',q:'Em que mar fica a ilha de Chipre?',opts:['Mar do Norte','Mar Negro','Mar Adriático','Mar Mediterrâneo'],a:3},
+  {cat:'🗺️ País',emoji:'🇪🇺',q:'Malta fica no Mar Mediterrâneo, a sul de que país?',opts:['Espanha','França','Grécia','Itália'],a:3},
+];
+
+// ─── ESTADO ──────────────────────────────────────────────────────
+let score=0,lives=3,diff=1,sndOn=true;
+let queue=[],qIdx=0,current=null,locked=false;
+let streak=0,wrongLog=[];
+let timerInterval=null,timerLeft=20;
+
+function shuffle(a){let b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+function setDiff(d){diff=d;[1,2,3].forEach(i=>document.getElementById('d'+i).classList.toggle('on',i===d));}
+function timerSecs(){return diff===1?20:diff===2?14:8;}
+
+// ─── TIMER ───────────────────────────────────────────────────────
+function startTimer(){
+  clearInterval(timerInterval);
+  timerLeft=timerSecs();
+  const fill=document.getElementById('timerFill');
+  fill.style.transition='none';
+  fill.style.width='100%';
+  const total=timerLeft;
+  setTimeout(()=>{
+    fill.style.transition='width 1s linear';
+    fill.style.width=((timerLeft-1)/total*100)+'%';
+  },50);
+  timerInterval=setInterval(()=>{
+    timerLeft--;
+    const pct=Math.max(0,timerLeft/total*100);
+    fill.style.width=pct+'%';
+    if(pct<=25) fill.style.background='#ff5252';
+    else if(pct<=50) fill.style.background='linear-gradient(90deg,#FFD600,#ff5252)';
+    else fill.style.background='linear-gradient(90deg,#00e676,#FFD600,#ff5252)';
+    if(timerLeft<=0){
+      clearInterval(timerInterval);
+      if(!locked){
+        locked=true;
+        lives--;updateHUD();
+        updateStreak(false);
+        wrongLog.push({q:current.q,chosen:'⏱️ Tempo!',correct:current.opts[current.a]});
+        highlightAnswer(-1);
+        showFbk('⏱️',false);
+        speak('Tempo esgotado');
+        if(lives<=0) setTimeout(endGame,2000);
+        else setTimeout(()=>{qIdx++;nextQ();},2000);
+      }
+    }
+  },1000);
+}
+function stopTimer(){clearInterval(timerInterval);}
+
+// ─── STREAK ──────────────────────────────────────────────────────
+function updateStreak(ok){
+  if(ok){
+    streak++;
+    if(streak>=2){
+      const b=document.getElementById('streakBadge');
+      document.getElementById('streakNum').textContent=streak;
+      b.style.display='flex';
+      b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');
+      if(streak===3){score+=5;showFbk('🔥 x3 +5pts!',true);updateHUD();}
+      else if(streak===5){score+=10;showFbk('🔥 x5 +10pts!',true);updateHUD();}
+      else if(streak>=7&&streak%3===1){score+=15;showFbk('🔥 x'+streak+' +15pts!',true);updateHUD();}
+    }
+  } else {
+    streak=0;
+    document.getElementById('streakBadge').style.display='none';
+  }
+}
+
+// ─── JOGO ─────────────────────────────────────────────────────────
+function startGame(){
+  document.getElementById('startMod').style.display='none';
+  document.getElementById('endMod').style.display='none';
+  document.getElementById('gameArea').style.display='flex';
+  score=0;lives=3;locked=false;streak=0;wrongLog=[];
+  document.getElementById('streakBadge').style.display='none';
+  updateHUD();
+  // seleciona 20 perguntas aleatórias
+  queue=shuffle([...ALL_QUESTIONS]).slice(0,20);
+  qIdx=0;nextQ();
+}
+
+function nextQ(){
+  if(qIdx>=queue.length){endGame();return;}
+  current=queue[qIdx];locked=false;
+
+  document.getElementById('qCat').textContent=current.cat;
+  document.getElementById('qText').textContent=current.q;
+  document.getElementById('qNumTxt').textContent=(qIdx+1)+' / '+queue.length;
+
+  // bandeira desenhada ou emoji UE
+  const emojiEl=document.getElementById('qEmoji');
+  const fc=document.getElementById('flagCanvas');
+  const countryName=EMOJI_TO_COUNTRY[current.emoji];
+  if(countryName){
+    emojiEl.style.display='none';
+    fc.style.display='block';
+    const c2=fc.getContext('2d');
+    c2.clearRect(0,0,fc.width,fc.height);
+    c2.save();c2.beginPath();
+    if(c2.roundRect)c2.roundRect(0,0,fc.width,fc.height,10);else c2.rect(0,0,fc.width,fc.height);
+    c2.clip();
+    drawFlag(c2,countryName,fc.width/2,fc.height/2,fc.width,fc.height);
+    c2.restore();
+  } else {
+    emojiEl.style.display='block';
+    emojiEl.textContent=current.emoji;
+    fc.style.display='none';
+  }
+
+  // anima entrada
+  const qCard=document.getElementById('qCard');
+  qCard.style.animation='none';void qCard.offsetWidth;
+  qCard.style.animation='optIn .25s ease both';
+
+  // opções embaralhadas mas mantendo índice correto
+  const idxMap=shuffle([0,1,2,3]);
+  const correctOpt=current.opts[current.a];
+  idxMap.forEach((origIdx,pos)=>{
+    document.getElementById('opt'+pos+'t').textContent=current.opts[origIdx];
+    if(current.opts[origIdx]===correctOpt) window._correctBtn=pos;
+  });
+  [0,1,2,3].forEach(i=>{
+    const b=document.getElementById('opt'+i);
+    b.className='opt-btn';b.disabled=false;
+    b.style.animationDelay=(0.04+i*0.05)+'s';
+  });
+
+  speak(current.q);
+  vbSay('💡 ' + current.cat + '<br>Qual é a resposta?');
+  startTimer();
+}
+
+function checkAnswer(btn){
+  if(locked)return;locked=true;
+  stopTimer();
+  const ok=btn===window._correctBtn;
+  highlightAnswer(btn);
+  if(ok){
+    score+=diff===1?5:diff===2?10:15;
+    updateStreak(true);
+    showFbk('✅',true);
+    speak('Muito bem!');
+    vbDance();
+    vbSay('✅ Muito bem!<br><b style="color:#00e676">Correto!</b>');
+    updateHUD();
+    setTimeout(()=>{qIdx++;nextQ();},1700);
+  } else {
+    lives--;updateHUD();
+    updateStreak(false);
+    const chosen=document.getElementById('opt'+btn+'t').textContent;
+    wrongLog.push({q:current.q,chosen,correct:document.getElementById('opt'+window._correctBtn+'t').textContent});
+    showFbk('❌',false);
+    speak('Errado!');
+    vbShake();
+    vbSay('❌ Errado!<br>A resposta era<br><b style="color:#FFD600">'+document.getElementById('opt'+window._correctBtn+'t').textContent+'</b>');
+    if(lives<=0) setTimeout(endGame,2200);
+    else setTimeout(()=>{qIdx++;nextQ();},2200);
+  }
+}
+
+function highlightAnswer(chosen){
+  [0,1,2,3].forEach(i=>{
+    const b=document.getElementById('opt'+i);
+    b.disabled=true;
+    if(i===window._correctBtn) b.classList.add('correct');
+    else if(i===chosen) b.classList.add('wrong');
+  });
+}
+
+function endGame(){
+  stopTimer();streak=0;
+  document.getElementById('streakBadge').style.display='none';
+  const total=queue.length,nWrong=wrongLog.length,nCorrect=total-nWrong;
+  const pct=Math.round((nCorrect/total)*100);
+  document.getElementById('endScore').textContent=score+' pts';
+  document.getElementById('endTitle').textContent=
+    pct>=90?'Perfeito! 🏆':pct>=70?'Excelente! 🌟':pct>=50?'Muito bem! 👍':'Continua! 💪';
+  document.getElementById('endEmoji').textContent=pct>=90?'🏆':pct>=70?'🌟':pct>=50?'⭐':'🔄';
+  document.getElementById('endTxt').textContent='✅ '+nCorrect+' certas · ❌ '+nWrong+' erradas · '+pct+'% precisão';
+  const ws=document.getElementById('wrongSection'),wl=document.getElementById('wrongList');
+  wl.innerHTML='';
+  if(wrongLog.length>0){
+    ws.style.display='block';
+    wrongLog.forEach(w=>{
+      const d=document.createElement('div');d.className='wrong-item';
+      d.innerHTML='<div class="wi-q">'+w.q+'</div>'
+        +'<div class="wi-wrong">✗ '+w.chosen+'</div>'
+        +'<div class="wi-right">✓ '+w.correct+'</div>';
+      wl.appendChild(d);
+    });
+  } else ws.style.display='none';
+  document.getElementById('gameArea').style.display='none';
+  document.getElementById('endMod').style.display='flex';
+  // VanBerto reação final
+  const endVb=document.getElementById('endVbBot');
+  const endMsg=document.getElementById('endVbMsg');
+  if(pct>=90){
+    endVb.style.animation='vbd .85s ease infinite';
+    endMsg.innerHTML='Perfeito! 🏆<br>Sabes tudo sobre<br>a União Europeia!';
+  } else if(pct>=70){
+    endVb.style.animation='vbd .85s ease infinite';
+    endMsg.innerHTML='Muito bem! 🌟<br>Pratica as<br>que erraste!';
+  } else if(pct>=50){
+    endVb.style.animation='vbf 3s ease-in-out infinite';
+    endMsg.innerHTML='Boa tentativa! 👍<br>Continua<br>a estudar!';
+  } else {
+    endVb.style.animation='vbs .4s ease infinite';
+    endMsg.innerHTML='Não desistas! 💪<br>Pratica mais<br>e melhoras!';
+  }
+}
+
+function showStart(){
+  stopTimer();
+  document.getElementById('gameArea').style.display='none';
+  document.getElementById('endMod').style.display='none';
+  document.getElementById('startMod').style.display='flex';
+}
+
+function updateHUD(){
+  document.getElementById('scoreTxt').textContent='⭐ '+score;
+  [1,2,3].forEach(i=>{
+    const h=document.getElementById('h'+i);
+    if(h)h.className='heart'+(i>lives?' lost':'');
+  });
+}
+
+// ─── FEEDBACK ────────────────────────────────────────────────────
+let fbkT=null;
+function showFbk(txt,ok){
+  const el=document.getElementById('fbk');
+  el.textContent=txt;el.className=ok?'ok':'ng';
+  el.style.display='block';el.style.animation='fbkIn .3s ease both';
+  clearTimeout(fbkT);fbkT=setTimeout(()=>el.style.display='none',900);
+}
+
+// ─── VANBERTO ────────────────────────────────────────────────────
+let vbT=null;
+function vbSay(msg){
+  const el=document.getElementById('vbMsg');
+  if(el) el.innerHTML=msg;
+  clearTimeout(vbT);
+  vbT=setTimeout(()=>{if(el) el.innerHTML='Responde<br>depressa! 🧠';},7000);
+}
+function vbDance(){const r=document.getElementById('vbBot');if(!r)return;r.style.animation='vbd .85s ease';setTimeout(()=>r.style.animation='vbf 3s ease-in-out infinite',900);}
+function vbShake(){const r=document.getElementById('vbBot');if(!r)return;r.style.animation='vbs .4s ease';setTimeout(()=>r.style.animation='vbf 3s ease-in-out infinite',450);}
+
+// ─── VOZ ─────────────────────────────────────────────────────────
+const PHONETIC={
+  'UE':         'União Europeia',
+  'Lisboa':     'Lisboa',
+  'Madrid':     'Madride',
+  'Paris':      'Pari',
+  'Berlim':     'Berlim',
+  'Roma':       'Roma',
+  'Amsterdão':  'Amsterdão',
+  'Bruxelas':   'Bruxelas',
+  'Luxemburgo': 'Luxemburgo',
+  'Dublim':     'Dublim',
+  'Varsóvia':   'Varssóvia',
+  'Viena':      'Viena',
+  'Estocolmo':  'Estocolmo',
+  'Copenhaga':  'Copenhaga',
+  'Helsínquia': 'Helssínquia',
+  'Atenas':     'Atenas',
+  'Bucareste':  'Bucareste',
+  'Budapeste':  'Budapeste',
+  'Zagrebe':    'Zagrebe',
+  'Sófia':      'Sófia',
+  'Bratislava': 'Bratislava',
+  'Valeta':     'Valeta',
+  'Praga':      'Praga',
+  'Liubliana':  'Liubliana',
+  'Taline':     'Taline',
+  'Riga':       'Riga',
+  'Vínius':     'Vínius',
+  'Nicósia':    'Nicózia',
+  // Países
+  'Alemanha':        'Alemanha',
+  'Países Baixos':   'Países Baixos',
+  'República Checa': 'República Checa',
+  'Eslováquia':      'Eslováquia',
+  'Eslovénia':       'Eslovénia',
+  'Finlândia':       'Finlândia',
+  'Dinamarca':       'Dinamarca',
+  'Roménia':         'Roménia',
+  'Hungria':         'Hungria',
+  'Bulgária':        'Bulgária',
+  'Croácia':         'Croácia',
+  'Lituânia':        'Lituânia',
+  'Letónia':         'Letónia',
+  'Estónia':         'Estónia',
+  'Chipre':          'Chipre',
+  // Lugares / nomes estrangeiros
+  'IKEA':         'Ikeia',
+  'BMW':          'Bê Eme Vê',
+  'Ferrari':      'Ferrári',
+  'Oktoberfest':  'Outubro-feste',
+  'Louvre':       'Luvre',
+  'Rijksmuseum':  'Ráiks-musêum',
+  'Parthenon':    'Pártenon',
+  'Gaudí':        'Gaudi',
+  'Güell':        'Guél',
+  'Karneval':     'Carneval',
+  'Weihnachtsmarkt': 'Vainachts-marckt',
+  'Fasching':     'Fáshing',
+  'Tessalónica':  'Tessalónica',
+  'Heraclião':    'Heraclião',
+  'Timișoara':    'Timissoara',
+  'Debrecen':     'Debretzen',
+  'Miskolc':      'Mishcoltz',
+  'Pécs':         'Pétch',
+  'Ostrava':      'Ostrava',
+  'Pilsen':       'Pilzen',
+  'Galway':       'Galvei',
+  'Limerick':     'Limerick',
+  'Tampere':      'Tampere',
+  'Turku':        'Turku',
+  'Oulu':         'Ôulu',
+  'Aarhus':       'Aurus',
+  'Odense':       'Odênse',
+  'Aalborg':      'Ôlborg',
+  'Košice':       'Cóshitze',
+  'Prešov':       'Préchov',
+  'Nitra':        'Nitra',
+  'Rijeka':       'Riéca',
+  'Osijek':       'Óssiek',
+  'Plovdiv':      'Plovdiv',
+  'Varna':        'Varna',
+  'Burgas':       'Burgas',
+  'Maribor':      'Maribor',
+  'Kaunas':       'Cáunas',
+  'Klaipeda':     'Claipéda',
+  'Šiauliai':     'Xiauliai',
+  'Daugavpils':   'Daugavpils',
+  'Liepāja':      'Liepaia',
+  'Jelgava':      'Ielgava',
+  'Tartu':        'Tartu',
+  'Narva':        'Narva',
+  'Pärnu':        'Pérnu',
+  'Birkirkara':   'Bircircara',
+  'Mosta':        'Mosta',
+  'Sliema':       'Sliema',
+  'Limassol':     'Limassol',
+  'Lárnaca':      'Lárnaca',
+  'Pafos':        'Pafos',
+  'Esch':         'Esh',
+  'Differdange':  'Diferdonge',
+  'Dudelange':    'Dudelonge',
+  'Estrasburgo':  'Estrasburgo',
+  'Maastricht':   'Mastricht',
+  'Giro':         'Jiro',
+  'Roubaix':      'Rubá',
+  'Vuelta':       'Vuelta',
+  'Łódź':         'Vôdge',
+  'Gdansk':       'Gdânsk',
+  'Cracóvia':     'Cracóvia',
+  'Cluj':         'Cluje',
+  'Iași':         'Iassi',
+  'Delfos':       'Delfos',
+  'Olimpia':      'Olímpia',
+};
+
+function spokenForm(txt){
+  // substitui tokens inteiros primeiro (ex: "Países Baixos")
+  let result=txt;
+  // ordena por comprimento desc para substituir frases longas primeiro
+  const keys=Object.keys(PHONETIC).sort((a,b)=>b.length-a.length);
+  keys.forEach(k=>{
+    const re=new RegExp(k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g');
+    result=result.replace(re,PHONETIC[k]);
+  });
+  return result;
+}
+
+function speak(txt){
+  if(!sndOn)return;
+  try{
+    window.speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(spokenForm(txt));
+    u.lang='pt-PT';u.rate=0.84;u.pitch=1.05;
+    const vs=window.speechSynthesis.getVoices();
+    const pt=vs.find(v=>v.lang==='pt-PT')||vs.find(v=>v.lang.startsWith('pt'));
+    if(pt)u.voice=pt;
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+
+// ─── DESENHO DE BANDEIRAS ─────────────────────────────────────────
+function drawFlag(c2,name,cx,cy,fw,fh){
+  const x=cx-fw/2,y=cy-fh/2,w=fw,h=fh;
+  c2.save();
+  const hs=(cols,rats)=>{const tot=rats?rats.reduce((a,b)=>a+b,0):cols.length;let yy=y;cols.forEach((col,i)=>{const sh=h*(rats?rats[i]/tot:1/cols.length);c2.fillStyle=col;c2.fillRect(x,yy,w,sh+0.5);yy+=sh;});};
+  const vs=(cols,rats)=>{const tot=rats?rats.reduce((a,b)=>a+b,0):cols.length;let xx=x;cols.forEach((col,i)=>{const sw=w*(rats?rats[i]/tot:1/cols.length);c2.fillStyle=col;c2.fillRect(xx,y,sw+0.5,h);xx+=sw;});};
+  const nc=(bg,cc,xp,th)=>{c2.fillStyle=bg;c2.fillRect(x,y,w,h);const t=th||h*0.20,xpos=xp||w*0.333;c2.fillStyle=cc;c2.fillRect(x,cy-t/2,w,t);c2.fillRect(x+xpos-t/2,y,t,h);};
+  switch(name){
+    case 'Portugal':{
+      c2.fillStyle='#006600';c2.fillRect(x,y,w*0.40,h);
+      c2.fillStyle='#C8102E';c2.fillRect(x+w*0.40,y,w*0.60,h);
+      const er=h*0.270,ex=cx-w*0.010,ey=cy;
+      c2.strokeStyle='#D4AF37';c2.lineWidth=h*0.048;c2.beginPath();c2.arc(ex,ey,er,0,Math.PI*2);c2.stroke();
+      c2.save();c2.beginPath();c2.arc(ex,ey,er,0,Math.PI*2);c2.clip();
+      c2.lineWidth=h*0.040;
+      c2.beginPath();c2.ellipse(ex,ey,er,er*0.38,0,0,Math.PI*2);c2.stroke();
+      c2.beginPath();c2.ellipse(ex,ey,er,er*0.38,Math.PI*0.30,0,Math.PI*2);c2.stroke();
+      c2.beginPath();c2.moveTo(ex-er,ey);c2.lineTo(ex+er,ey);c2.stroke();
+      c2.restore();
+      const sw=w*0.145,sh=h*0.245,ex0=ex-sw/2,ey0=ey-sh/2;
+      c2.fillStyle='#003DA5';c2.beginPath();if(c2.roundRect)c2.roundRect(ex0,ey0,sw,sh,h*0.02);else c2.rect(ex0,ey0,sw,sh);c2.fill();
+      const qr=h*0.026;
+      [[0,0],[0,-sh*0.25],[0,sh*0.25],[-sw*0.27,0],[sw*0.27,0]].forEach(([dx,dy])=>{
+        const qx=ex+dx,qy=ey+dy;
+        c2.fillStyle='#fff';c2.fillRect(qx-qr,qy-qr*1.2,qr*2,qr*2.4);
+        c2.fillStyle='#003DA5';
+        [[-0.42,-0.42],[0.42,-0.42],[-0.42,0.42],[0.42,0.42],[0,0]].forEach(([ax,ay])=>{c2.beginPath();c2.arc(qx+ax*qr,qy+ay*qr*1.1,qr*0.23,0,Math.PI*2);c2.fill();});
+      });
+      c2.strokeStyle='#C8102E';c2.lineWidth=h*0.028;
+      c2.beginPath();c2.moveTo(ex0-h*0.028,ey0-h*0.028);c2.lineTo(ex0+sw+h*0.028,ey0-h*0.028);c2.lineTo(ex0+sw+h*0.028,ey0+sh*0.72);c2.quadraticCurveTo(ex,ey0+sh*1.08,ex0-h*0.028,ey0+sh*0.72);c2.closePath();c2.stroke();
+      break;
+    }
+    case 'Espanha':{
+      c2.fillStyle='#AA151B';c2.fillRect(x,y,w,h);c2.fillStyle='#F1BF00';c2.fillRect(x,y+h*0.25,w,h*0.50);
+      const bx=cx-w*0.125,by=cy,bw=w*0.175,bh=h*0.36;
+      c2.save();c2.beginPath();c2.moveTo(bx-bw/2,by-bh/2);c2.lineTo(bx+bw/2,by-bh/2);c2.lineTo(bx+bw/2,by+bh*0.30);c2.quadraticCurveTo(bx,by+bh*0.52,bx-bw/2,by+bh*0.30);c2.closePath();c2.clip();
+      c2.fillStyle='#AA151B';c2.fillRect(bx-bw/2,by-bh/2,bw/2,bh/2);
+      c2.fillStyle='#C8C0B0';c2.fillRect(bx,by-bh/2,bw/2,bh/2);
+      for(let i=0;i<4;i++)c2.fillStyle=['#AA151B','#F1BF00','#AA151B','#F1BF00'][i],c2.fillRect(bx-bw/2+i*bw/9+bw*0.025,by,bw*0.085,bh/2);
+      c2.fillStyle='#8B0000';c2.fillRect(bx,by,bw/2,bh/2);c2.restore();
+      c2.fillStyle='#F1BF00';c2.fillRect(bx-bw*0.28,by-bh*0.535,bw*0.56,bh*0.095);
+      break;
+    }
+    case 'França':    vs(['#002395','#EDEDED','#ED2939']);break;
+    case 'Alemanha':  hs(['#000000','#DD0000','#FFCE00']);break;
+    case 'Itália':    vs(['#009246','#F1F2F1','#CE2B37']);break;
+    case 'Países Baixos': hs(['#AE1C28','#FEFEFE','#21468B']);break;
+    case 'Bélgica':   vs(['#000000','#FAE042','#EF3340'],[0.285,0.43,0.285]);break;
+    case 'Polónia':   hs(['#FEFEFE','#DC143C']);break;
+    case 'Suécia':    nc('#006AA7','#FECC02',w*0.333,h*0.195);break;
+    case 'Áustria':   hs(['#ED2939','#FEFEFE','#ED2939']);break;
+    case 'Grécia':{
+      const gs=h/9;for(let i=0;i<9;i++){c2.fillStyle=i%2===0?'#0D5EAF':'#FEFEFE';c2.fillRect(x,y+i*gs,w,gs+0.5);}
+      c2.fillStyle='#0D5EAF';c2.fillRect(x,y,w*0.40,h*5/9);
+      c2.fillStyle='#FEFEFE';const ct=h*5/9/5;c2.fillRect(x,y+h*5/9/2-ct/2,w*0.40,ct);c2.fillRect(x+w*0.40/2-ct/2,y,ct,h*5/9);break;
+    }
+    case 'Dinamarca': nc('#C60C30','#FEFEFE',w*0.333,h*0.195);break;
+    case 'Finlândia': nc('#FEFEFE','#003580',w*0.333,h*0.195);break;
+    case 'Irlanda':   vs(['#169B62','#FEFEFE','#FF883E']);break;
+    case 'Roménia':   vs(['#002B7F','#FCD116','#CE1126']);break;
+    case 'Hungria':   hs(['#CE2939','#FEFEFE','#436F4D']);break;
+    case 'Bulgária':  hs(['#FEFEFE','#00966E','#D62612']);break;
+    case 'Estónia':   hs(['#0072CE','#000000','#FEFEFE']);break;
+    case 'Letónia':   hs(['#9E3039','#FEFEFE','#9E3039'],[2,1,2]);break;
+    case 'Lituânia':  hs(['#FDB913','#006A44','#C1272D']);break;
+    case 'Luxemburgo':hs(['#EF3340','#FEFEFE','#00A3E0']);break;
+    case 'República Checa':{
+      c2.fillStyle='#D7141A';c2.fillRect(x,y,w,h);c2.fillStyle='#FEFEFE';c2.fillRect(x,y,w,h/2);
+      c2.fillStyle='#11457E';c2.beginPath();c2.moveTo(x,y);c2.lineTo(x+w*0.44,cy);c2.lineTo(x,y+h);c2.closePath();c2.fill();break;
+    }
+    case 'Croácia':{
+      hs(['#FF0000','#FEFEFE','#171796']);
+      const cs=h*0.082,gW=cs*5,gH=cs*5,gx2=cx-gW/2,gy2=cy-gH/2;
+      for(let ri=0;ri<5;ri++)for(let ci=0;ci<5;ci++){c2.fillStyle=(ri+ci)%2===0?'#FF0000':'#FEFEFE';c2.fillRect(gx2+ci*cs,gy2+ri*cs,cs+0.5,cs+0.5);}
+      c2.strokeStyle='rgba(0,0,60,0.30)';c2.lineWidth=h*0.013;c2.strokeRect(gx2,gy2,gW,gH);break;
+    }
+    case 'Eslováquia':{
+      hs(['#FEFEFE','#0B4EA2','#EE1C25']);
+      const skx=x+w*0.065,sky=y+h*0.09,skw=w*0.305,skh=h*0.82;
+      c2.fillStyle='#0B4EA2';c2.beginPath();c2.moveTo(skx,sky);c2.lineTo(skx+skw,sky);c2.lineTo(skx+skw,sky+skh*0.62);c2.quadraticCurveTo(skx+skw/2,sky+skh,skx,sky+skh*0.62);c2.closePath();c2.fill();
+      const m=skw*0.085;c2.fillStyle='#EE1C25';c2.beginPath();c2.moveTo(skx+m,sky+m);c2.lineTo(skx+skw-m,sky+m);c2.lineTo(skx+skw-m,sky+skh*0.58);c2.quadraticCurveTo(skx+skw/2,sky+skh*0.92,skx+m,sky+skh*0.58);c2.closePath();c2.fill();
+      c2.fillStyle='#0B4EA2';const m2=m*1.7;c2.beginPath();c2.moveTo(skx+m2,sky+m2);c2.lineTo(skx+skw-m2,sky+m2);c2.lineTo(skx+skw-m2,sky+skh*0.54);c2.quadraticCurveTo(skx+skw/2,sky+skh*0.86,skx+m2,sky+skh*0.54);c2.closePath();c2.fill();
+      [[0.20,0.64,0.16],[0.50,0.52,0.185],[0.80,0.64,0.16]].forEach(([px,py,pr])=>{const mx=skx+skw*px,my=sky+skh*py,mr=skw*pr;c2.fillStyle='#2E7D32';c2.beginPath();c2.moveTo(mx-mr,my);c2.lineTo(mx,my-mr*0.80);c2.lineTo(mx+mr,my);c2.closePath();c2.fill();});
+      const crx=skx+skw*0.50,cry=sky+skh*0.24;c2.fillStyle='#FEFEFE';c2.fillRect(crx-skw*0.046,cry-skh*0.20,skw*0.092,skh*0.31);c2.fillRect(crx-skw*0.148,cry-skh*0.112,skw*0.296,skh*0.068);c2.fillRect(crx-skw*0.148,cry-skh*0.030,skw*0.296,skh*0.068);break;
+    }
+    case 'Malta':{
+      vs(['#FEFEFE','#CF142B']);
+      const gcx=x+w*0.125,gcy=y+h*0.265,gcr=h*0.175,arm=gcr*0.36;
+      c2.fillStyle='#AAAAAA';c2.fillRect(gcx-gcr,gcy-arm,gcr*2,arm*2);c2.fillRect(gcx-arm,gcy-gcr,arm*2,gcr*2);
+      c2.fillStyle='#CF142B';c2.fillRect(gcx-gcr,gcy-arm*0.55,gcr*2,arm*1.10);c2.fillRect(gcx-arm*0.55,gcy-gcr,arm*1.10,gcr*2);break;
+    }
+    case 'Eslovénia':{
+      hs(['#003DA5','#FEFEFE','#ED1C24']);
+      const escx=x+w*0.072,escy=y+h*0.095,escw=w*0.292,esch=h*0.790;
+      c2.fillStyle='#003DA5';c2.beginPath();c2.moveTo(escx,escy);c2.lineTo(escx+escw,escy);c2.lineTo(escx+escw,escy+esch*0.60);c2.quadraticCurveTo(escx+escw/2,escy+esch,escx,escy+esch*0.60);c2.closePath();c2.fill();
+      for(let si=0;si<3;si++){const sx2=escx+escw*(0.22+si*0.28),sy2=escy+esch*0.145,sr=esch*0.082;c2.fillStyle='#FFD700';c2.beginPath();for(let k=0;k<6;k++){const a=k*Math.PI/3-Math.PI/6,b=a+Math.PI/6;c2.lineTo(sx2+Math.cos(a)*sr,sy2+Math.sin(a)*sr);c2.lineTo(sx2+Math.cos(b)*sr*0.50,sy2+Math.sin(b)*sr*0.50);}c2.closePath();c2.fill();}
+      c2.fillStyle='#FEFEFE';[[0.22,0.44],[0.50,0.30],[0.78,0.44]].forEach(([px,py])=>{const mx=escx+escw*px,my=escy+esch*py;c2.beginPath();c2.moveTo(mx-escw*0.148,my+esch*0.110);c2.lineTo(mx,my-esch*0.142);c2.lineTo(mx+escw*0.148,my+esch*0.110);c2.closePath();c2.fill();});break;
+    }
+    case 'Chipre':{
+      c2.fillStyle='#FEFEFE';c2.fillRect(x,y,w,h);
+      c2.save();c2.translate(cx,cy-h*0.085);c2.scale(0.97,0.875);c2.fillStyle='#D57800';c2.beginPath();c2.moveTo(-w*0.350,h*0.040);c2.bezierCurveTo(-w*0.355,-h*0.092,-w*0.192,-h*0.218,0,-h*0.205);c2.bezierCurveTo(w*0.206,-h*0.218,w*0.350,-h*0.072,w*0.370,h*0.012);c2.bezierCurveTo(w*0.385,-h*0.018,w*0.438,-h*0.092,w*0.428,-h*0.124);c2.bezierCurveTo(w*0.410,-h*0.150,w*0.350,-h*0.082,w*0.350,h*0.012);c2.bezierCurveTo(w*0.250,h*0.080,w*0.078,h*0.148,-w*0.016,h*0.144);c2.bezierCurveTo(-w*0.155,h*0.144,-w*0.345,h*0.126,-w*0.350,h*0.040);c2.closePath();c2.fill();c2.restore();
+      c2.strokeStyle='#4E7A1E';c2.lineWidth=h*0.044;c2.lineCap='round';c2.beginPath();c2.moveTo(cx-w*0.210,cy+h*0.300);c2.quadraticCurveTo(cx,cy+h*0.125,cx+w*0.210,cy+h*0.300);c2.stroke();c2.beginPath();c2.moveTo(cx+w*0.210,cy+h*0.300);c2.quadraticCurveTo(cx,cy+h*0.125,cx-w*0.210,cy+h*0.300);c2.stroke();break;
+    }
+    default:{
+      c2.fillStyle='#1a2a4a';c2.fillRect(x,y,w,h);
+      c2.fillStyle='rgba(255,255,255,0.4)';c2.font=`bold ${h*0.55}px sans-serif`;
+      c2.textAlign='center';c2.textBaseline='middle';c2.fillText('🏳',cx,cy);
+    }
+  }
+  c2.restore();
+}
+
+document.getElementById('btnSnd').addEventListener('click',()=>{
+  sndOn=!sndOn;
+  document.getElementById('btnSnd').textContent=sndOn?'🔊':'🔇';
+});
+document.getElementById('btnHome').addEventListener('click',showStart);
+window.speechSynthesis?.getVoices();
+</script>
+</body>
+</html>
